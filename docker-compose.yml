@@ -1,0 +1,35 @@
+services:
+  api:
+    build:
+      context: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: Data Source=/data/meridian.db
+      Jwt__Issuer: Meridian
+      Jwt__Audience: Meridian
+      Jwt__Key: meridian-docker-demo-jwt-signing-key-change
+      Jwt__ExpiresMinutes: "480"
+      Cors__Origins__0: http://localhost:4200
+    volumes:
+      - meridian-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  meridian-data:

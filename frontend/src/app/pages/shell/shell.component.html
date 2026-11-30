@@ -1,0 +1,35 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav #drawer class="sidenav" [mode]="mobile() ? 'over' : 'side'" [opened]="!mobile()">
+    <a class="brand-lockup" routerLink="/tasks" (click)="closeIfMobile(drawer)">
+      <span class="mark" aria-hidden="true"></span>
+      <span>Meridian</span>
+    </a>
+    <nav>
+      <a routerLink="/tasks" routerLinkActive="active" (click)="closeIfMobile(drawer)">
+        <mat-icon>checklist</mat-icon>
+        Tasks
+      </a>
+      <a routerLink="/projects" routerLinkActive="active" (click)="closeIfMobile(drawer)">
+        <mat-icon>folder_open</mat-icon>
+        Projects
+      </a>
+    </nav>
+    <div class="sidenav-foot">
+      <p>{{ user()?.displayName }}</p>
+      <span>{{ user()?.email }}</span>
+      <button type="button" (click)="logout()">Sign out</button>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    @if (mobile()) {
+      <header class="mobile-bar">
+        <button mat-icon-button type="button" (click)="drawer.toggle()" aria-label="Open menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <span>Meridian</span>
+      </header>
+    }
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

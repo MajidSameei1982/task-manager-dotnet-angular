@@ -1,0 +1,36 @@
+<section class="page">
+  <a class="back" routerLink="/projects">Back to projects</a>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ projectId() ? 'Edit' : 'Create' }}</p>
+      <h1>{{ projectId() ? 'Edit project' : 'New project' }}</h1>
+    </div>
+  </header>
+
+  <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-grid">
+      <mat-form-field appearance="outline" class="wide">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" maxlength="120" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <mat-error>A name is required, up to 120 characters.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="wide">
+        <mat-label>Description</mat-label>
+        <textarea matInput rows="4" formControlName="description" maxlength="2000"></textarea>
+      </mat-form-field>
+    </div>
+
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="form-actions">
+      <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save project' }}
+      </button>
+    </div>
+  </form>
+</section>

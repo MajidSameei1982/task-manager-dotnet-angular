@@ -1,0 +1,87 @@
+<section class="page">
+  <a class="back" routerLink="/tasks">Back to tasks</a>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ taskId() ? 'Edit' : 'Create' }}</p>
+      <h1>{{ taskId() ? 'Edit task' : 'New task' }}</h1>
+    </div>
+  </header>
+
+  @if (projects().length === 0 && !loading()) {
+    <div class="empty">
+      <h2>Create a project first</h2>
+      <p>Tasks live inside a project, so the list needs one before you can add work.</p>
+      <a mat-flat-button color="primary" routerLink="/projects/new">New project</a>
+    </div>
+  } @else {
+    <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="wide">
+          <mat-label>Project</mat-label>
+          <mat-select formControlName="projectId">
+            @for (project of projects(); track project.id) {
+              <mat-option [value]="project.id">{{ project.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.projectId.touched && form.controls.projectId.invalid) {
+            <mat-error>Choose a project.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="wide">
+          <mat-label>Title</mat-label>
+          <input matInput formControlName="title" maxlength="200" />
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <mat-error>A title is required, up to 200 characters.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="wide">
+          <mat-label>Description</mat-label>
+          <textarea matInput rows="4" formControlName="description" maxlength="4000"></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            @for (option of statusOptions; track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Priority</mat-label>
+          <mat-select formControlName="priority">
+            @for (option of priorityOptions; track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Due date</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="dueDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="picker" />
+          <mat-datepicker #picker />
+        </mat-form-field>
+      </div>
+
+      @if (form.controls.dueDate.value) {
+        <button mat-button type="button" (click)="form.controls.dueDate.setValue(null)">Clear due date</button>
+      }
+      @if (error()) {
+        <p class="form-error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="form-actions">
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving() || loading()">
+          {{ saving() ? 'Saving…' : 'Save task' }}
+        </button>
+        @if (taskId()) {
+          <button mat-button color="warn" type="button" (click)="remove()">Delete</button>
+        }
+      </div>
+    </form>
+  }
+</section>

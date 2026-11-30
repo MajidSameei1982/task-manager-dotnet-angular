@@ -1,0 +1,127 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Workspace</p>
+      <h1>Tasks</h1>
+      <p class="hint">{{ totalCount() }} matching {{ totalCount() === 1 ? 'task' : 'tasks' }}</p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/tasks/new" [queryParams]="projectId() ? { projectId: projectId() } : {}">
+      <mat-icon>add</mat-icon>
+      New task
+    </a>
+  </header>
+
+  @if (summary(); as stats) {
+    <ul class="stats">
+      <li><strong>{{ stats.todo }}</strong> To do</li>
+      <li><strong>{{ stats.inProgress }}</strong> In progress</li>
+      <li><strong>{{ stats.done }}</strong> Done</li>
+      <li [class.alert]="stats.overdue > 0"><strong>{{ stats.overdue }}</strong> Overdue</li>
+    </ul>
+  }
+
+  <div class="filters">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+      <mat-label>Search</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Title or description" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Project</mat-label>
+      <mat-select [value]="projectId()" (selectionChange)="patchQuery({ projectId: $event.value || null, page: 1 })">
+        <mat-option value="">All projects</mat-option>
+        @for (project of projects(); track project.id) {
+          <mat-option [value]="project.id">{{ project.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Priority</mat-label>
+      <mat-select [value]="priority()" (selectionChange)="patchQuery({ priority: $event.value || null, page: 1 })">
+        <mat-option value="">Any</mat-option>
+        @for (option of priorityOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="segment" role="group" aria-label="Status">
+      <button type="button" [class.active]="status() === ''" (click)="patchQuery({ status: null, page: 1 })">All</button>
+      @for (option of statusOptions; track option.value) {
+        <button
+          type="button"
+          [class.active]="status() === option.value"
+          (click)="patchQuery({ status: option.value, page: 1 })"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+
+    <button type="button" class="ghost" [class.active]="overdue()" (click)="patchQuery({ overdue: overdue() ? null : 'true', page: 1 })">
+      Overdue only
+    </button>
+    @if (filtersActive()) {
+      <button type="button" class="text-button" (click)="patchQuery({ projectId: null, status: null, priority: null, overdue: null, search: null, page: 1 })">
+        Clear
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (error()) {
+    <p class="banner" role="alert">{{ error() }}</p>
+  }
+
+  @if (!loading() && tasks().length === 0) {
+    <div class="empty">
+      <h2>{{ filtersActive() ? 'Nothing matches these filters' : 'No tasks yet' }}</h2>
+      <p>{{ filtersActive() ? 'Try a wider search, or clear the filters.' : 'Add a task to one of your projects.' }}</p>
+      <a mat-stroked-button routerLink="/tasks/new">New task</a>
+    </div>
+  }
+
+  <div class="task-list">
+    @for (task of tasks(); track task.id) {
+      <article class="task-card priority-{{ task.priority }}">
+        <span class="pip" aria-hidden="true"></span>
+        <div>
+          <h2>{{ task.title }}</h2>
+          @if (task.description) {
+            <p class="description">{{ task.description }}</p>
+          }
+          <p class="meta">
+            <span>{{ task.projectName }}</span>
+            <span [class.overdue]="task.isOverdue">{{ dueLabel(task.dueDate) }}</span>
+            <span class="priority">{{ priorityLabel(task.priority) }}</span>
+            @if (task.isOverdue) {
+              <span class="overdue">Overdue</span>
+            }
+          </p>
+        </div>
+        <div class="task-actions">
+          <button mat-stroked-button type="button" [matMenuTriggerFor]="menu" class="pill {{ task.status }}">
+            {{ statusLabel(task.status) }}
+          </button>
+          <mat-menu #menu="matMenu">
+            @for (option of statusOptions; track option.value) {
+              <button mat-menu-item type="button" (click)="setStatus(task, option.value)">{{ option.label }}</button>
+            }
+          </mat-menu>
+          <a mat-button [routerLink]="['/tasks', task.id]">Edit</a>
+        </div>
+      </article>
+    }
+  </div>
+
+  @if (totalCount() > 0) {
+    <div class="pager">
+      <button mat-stroked-button type="button" (click)="patchQuery({ page: page() - 1 })" [disabled]="page() <= 1">Previous</button>
+      <span>Page {{ page() }} of {{ totalPages() }}</span>
+      <button mat-stroked-button type="button" (click)="patchQuery({ page: page() + 1 })" [disabled]="page() >= totalPages()">Next</button>
+    </div>
+  }
+</section>

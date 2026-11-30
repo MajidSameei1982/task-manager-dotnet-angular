@@ -1,0 +1,50 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Workspace</p>
+      <h1>Projects</h1>
+      <p class="hint">Group work by client, product, or the practice itself.</p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/projects/new">
+      <mat-icon>add</mat-icon>
+      New project
+    </a>
+  </header>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+      <mat-label>Search</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Name or description" />
+    </mat-form-field>
+  </div>
+
+  @if (error()) {
+    <p class="banner" role="alert">{{ error() }}</p>
+  }
+
+  @if (!loading() && projects().length === 0) {
+    <div class="empty">
+      <h2>{{ searchControl.value ? 'No projects match' : 'No projects yet' }}</h2>
+      <p>A project is the container for a set of tasks.</p>
+      <a mat-stroked-button routerLink="/projects/new">New project</a>
+    </div>
+  }
+
+  <div class="project-grid">
+    @for (project of projects(); track project.id) {
+      <article class="project-card">
+        <h2>{{ project.name }}</h2>
+        <p>{{ project.description || 'No description yet.' }}</p>
+        <p class="meta">
+          <span>{{ project.openTaskCount }} open</span>
+          <span>{{ project.taskCount }} total</span>
+        </p>
+        <div class="card-actions">
+          <a mat-stroked-button [routerLink]="['/tasks']" [queryParams]="{ projectId: project.id }">View tasks</a>
+          <a mat-button [routerLink]="['/projects', project.id]">Edit</a>
+          <button mat-button color="warn" type="button" (click)="remove(project)">Delete</button>
+        </div>
+      </article>
+    }
+  </div>
+</section>
